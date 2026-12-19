@@ -58,6 +58,9 @@ summary{cursor:pointer;font-weight:600}
 #al.buy{background:#0f8a56}#al.sell{background:#c2303b}#al.old{background:#8a6410}
 #fl{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:40}#fl.go{animation:fl 1.2s}@keyframes fl{0%{opacity:.55}100%{opacity:0}}
 #pre{margin-top:8px;font-size:14px;color:var(--am);min-height:1.2em}
+#now{display:inline-block;font-size:24px;font-weight:900;letter-spacing:.06em;padding:4px 16px;border-radius:999px;color:#fff;margin-bottom:8px;animation:nw .8s infinite}
+#now[hidden]{display:none}#now.buy{background:#0f8a56}#now.sell{background:#c2303b}
+@keyframes nw{50%{transform:scale(1.08);opacity:.85}}
 @media(max-width:520px){.lamp{width:50px;height:50px}#dir{font-size:30px}#tr{gap:12px}}
 </style>
 </head>
@@ -74,12 +77,12 @@ summary{cursor:pointer;font-weight:600}
   <div class="tfs" id="tfs"></div>
   <div style="display:flex;gap:10px;align-items:center"><button id="snd">Sonido y voz: no</button><span><i class="dot" id="dot"></i><span id="stt">Conectando…</span></span></div>
 </header>
-<div class="card" id="mc" hidden>El mercado real de este activo está cerrado (fin de semana): el precio de Binance puede quedar casi fijo o moverse sin reflejar el mercado, y las señales no sirven hasta que reabra, cerca de las 22:00 UTC del domingo.</div>
+<div class="card" id="mc" hidden>Fin de semana: el mercado real de este activo está cerrado. En Binance sigue operando, pero con menos liquidez y un precio que puede comportarse distinto. Las señales se registran igual; úsalas con más cuidado.</div>
 <div class="grid">
   <div class="col">
     <section class="card WAIT" id="tr" aria-live="polite">
       <div class="tl"><i class="lamp r" id="lr"></i><i class="lamp a on" id="la"></i><i class="lamp g" id="lg"></i></div>
-      <div><div id="dir">ESPERA</div><div id="msg">Calculando indicadores…</div><div id="plan"></div><div id="clock"></div><div id="pre"></div></div>
+      <div><div id="now" hidden></div><div id="dir">ESPERA</div><div id="msg">Calculando indicadores…</div><div id="plan"></div><div id="clock"></div><div id="pre"></div></div>
     </section>
     <section class="card">
       <div class="pb"><span id="inm"></span><span id="pr">–</span><span id="ch"></span></div>
@@ -199,7 +202,7 @@ function render(){
   const L0=candles[candles.length-1],closed=L0.x?candles:candles.slice(0,-1),cur=analyze(closed),prev=analyze(closed.slice(0,-1));
   if(!cur)return;
   an=cur;price=candles[candles.length-1].c;
-  const shut=isClosed();
+  const shut=false;
   if(lastT===null)lastT=cur.t;
   else if(cur.t!==lastT){
     lastT=cur.t;
@@ -328,8 +331,9 @@ function fireAlert(t){
   f.style.background=b?'#19e08a':'#ff3b47';f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   $('al').hidden=false;paintAlert();beep(t.dir);say(`${b?'Compra':'Venta'} ${$('sym').selectedOptions[0].textContent} ahora`);
 }
+function updNow(){const n=$('now'),f=alertTr&&(Date.now()-alertT)/1000<=20;n.hidden=!f;if(f){n.textContent='¡AHORA!';n.className=alertTr.dir==='BUY'?'buy':'sell';}}
 function paintAlert(){
-  if(!alertTr)return;
+  updNow();if(!alertTr)return;
   const age=Math.round((Date.now()-alertT)/1000),b=alertTr.dir==='BUY',al=$('al');
   if(age>45){al.hidden=true;alertTr=null;return;}
   al.className=age>20?'old':b?'buy':'sell';
