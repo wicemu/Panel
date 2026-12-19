@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Semáforo de señales</title>
 <style>
-:root{color-scheme:dark;--bg:#0e1726;--card:#16223a;--line:#25344f;--tx:#e8e4da;--mu:#8e9ab0;--up:#19c37d;--dn:#f0525c;--am:#ffb020;--bl:#59a8ff}
+:root{color-scheme:dark;--bg:#050506;--card:#0f0f11;--line:#1e1e22;--tx:#e9e9e7;--mu:#8b8b93;--up:#19c37d;--dn:#f0525c;--am:#ffb020;--bl:#59a8ff}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 body{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
@@ -23,7 +23,7 @@ button{cursor:pointer}button:active{transform:scale(.97)}
 h2{font-size:16px;margin:0 0 8px}
 #mc{border-color:var(--am);background:#3a2d12;margin-bottom:12px;font-size:14px}
 #tr{display:flex;gap:18px;align-items:center}
-.tl{display:flex;flex-direction:column;gap:10px;padding:12px;background:#080d17;border:2px solid #34456a;border-radius:36px;flex:none}
+.tl{display:flex;flex-direction:column;gap:10px;padding:12px;background:#000;border:2px solid #2a2a2e;border-radius:36px;flex:none}
 .lamp{width:62px;height:62px;border-radius:50%;border:2px solid #0008}
 .lamp.r{background:#3b1a21}.lamp.a{background:#3d2d0c}.lamp.g{background:#0f3325}
 .lamp.r.on{background:#ff3b47;box-shadow:0 0 30px 8px #ff3b4788,inset 0 0 14px #fff7}
@@ -61,6 +61,11 @@ summary{cursor:pointer;font-weight:600}
 #now{display:inline-block;font-size:24px;font-weight:900;letter-spacing:.06em;padding:4px 16px;border-radius:999px;color:#fff;margin-bottom:8px;animation:nw .8s infinite}
 #now[hidden]{display:none}#now.buy{background:#0f8a56}#now.sell{background:#c2303b}
 @keyframes nw{50%{transform:scale(1.08);opacity:.85}}
+#nkey{margin:4px 0 10px}.nk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mu)}
+.nk.bad{border-color:var(--dn);background:#220b0e;color:#ffd7da}.nk a{color:var(--tx);font-weight:600;font-size:16px}
+.ni{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--tx)}
+.ni .nt{display:block;font-size:15px}.ni .nm{display:block;font-size:12px;color:var(--mu);margin-top:2px}
+.ni .bd{color:var(--dn);font-weight:700}.ni .bm{color:var(--am);font-weight:700}#nupd{font-size:12px;color:var(--mu);font-weight:400}
 @media(max-width:520px){.lamp{width:50px;height:50px}#dir{font-size:30px}#tr{gap:12px}}
 </style>
 </head>
@@ -89,6 +94,8 @@ summary{cursor:pointer;font-weight:600}
       <canvas id="cv"></canvas>
       <div class="leg"><span style="color:#f2b04a">━ EMA 13</span> &nbsp; <span style="color:#59a8ff">━ EMA 50</span> &nbsp; ▲▼ señales registradas · toca o pasa el cursor para ver los datos de cada vela</div>
     </section>
+    <section class="card" id="newsc"><h2>Noticias de <span id="nact">–</span> <span id="nupd"></span></h2><div id="nkey"></div><div id="nl"><span style="color:var(--mu)">Cargando noticias…</span></div></section>
+
   </div>
   <div class="col">
     <section class="card"><h2>Lecturas de la última vela cerrada</h2><div class="rd" id="rd"></div></section>
@@ -238,10 +245,10 @@ function draw(){
   let top=Math.max(...v.map(k=>k.h)),lo=Math.min(...v.map(k=>k.l));const pd=(top-lo)*.1||1;top+=pd;lo-=pd;
   const sx=i=>(i+sh+.5)*cw,sy=q=>chh-(q-lo)/(top-lo)*chh;
   x.font='11px -apple-system,Segoe UI,sans-serif';x.lineWidth=1;
-  x.strokeStyle='#25344f';x.fillStyle='#8e9ab0';x.textBaseline='middle';
+  x.strokeStyle='#1f1f23';x.fillStyle='#8b8b93';x.textBaseline='middle';
   for(let i=0;i<=5;i++){const q=lo+(top-lo)*i/5,y=sy(q);x.beginPath();x.moveTo(0,y);x.lineTo(cwid,y);x.stroke();x.fillText(fmt(q),cwid+6,Math.min(chh-6,Math.max(6,y)));}
   const step=Math.ceil(90/cw);x.textBaseline='top';
-  v.forEach((k,i)=>{if(i%step===0){x.beginPath();x.moveTo(sx(i),0);x.lineTo(sx(i),chh);x.strokeStyle='#25344f66';x.stroke();x.fillText(hm(k.t),Math.max(0,sx(i)-14),chh+6);}});
+  v.forEach((k,i)=>{if(i%step===0){x.beginPath();x.moveTo(sx(i),0);x.lineTo(sx(i),chh);x.strokeStyle='#2a2a2f88';x.stroke();x.fillText(hm(k.t),Math.max(0,sx(i)-14),chh+6);}});
   v.forEach((k,i)=>{
     const up=k.c>=k.o;x.strokeStyle=x.fillStyle=up?'#19c37d':'#f0525c';
     x.beginPath();x.moveTo(sx(i),sy(k.h));x.lineTo(sx(i),sy(k.l));x.stroke();
@@ -265,7 +272,7 @@ function draw(){
   x.fillStyle=col;x.fillRect(cwid,y-9,AX,18);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(fmt(price),cwid+6,y);
   if(hov&&hov.x<cwid&&hov.y<chh){
     x.strokeStyle='#e8e4da88';x.setLineDash([3,3]);x.beginPath();x.moveTo(hov.x,0);x.lineTo(hov.x,chh);x.moveTo(0,hov.y);x.lineTo(cwid,hov.y);x.stroke();x.setLineDash([]);
-    const q=lo+(top-lo)*(chh-hov.y)/chh;x.fillStyle='#34456a';x.fillRect(cwid,hov.y-9,AX,18);x.fillStyle='#fff';x.fillText(fmt(q),cwid+6,hov.y);
+    const q=lo+(top-lo)*(chh-hov.y)/chh;x.fillStyle='#2e2e33';x.fillRect(cwid,hov.y-9,AX,18);x.fillStyle='#fff';x.fillText(fmt(q),cwid+6,hov.y);
     const k=v[Math.floor(hov.x/cw)-sh];
     if(k){x.fillStyle='#e8e4da';x.textBaseline='top';x.fillText(`${hm(k.t)}   A ${fmt(k.o)}   Máx ${fmt(k.h)}   Mín ${fmt(k.l)}   C ${fmt(k.c)}`,6,4);}
   }
@@ -351,14 +358,66 @@ setInterval(()=>{
   paintAlert();settle();
 },1000);
 
-$('sym').onchange=()=>{save();load();};
+$('sym').onchange=()=>{save();load();newsSoon(true);};
 $('cst').oninput=()=>{save();stats();sizing();};
 $('gan').oninput=$('cap').oninput=()=>{save();sizing();};
 $('cb').onclick=()=>{const v=parseFloat($('cp').value);if(!(v>0)||!price)return;off=v-price;offs[$('sym').value]=off;save();showOff();render();};
 $('snd').onclick=()=>{snd=!snd;if(snd){actx=actx||new(window.AudioContext||window.webkitAudioContext)();beep('BUY');say('Voz activada');}$('snd').textContent='Sonido y voz: '+(snd?'sí':'no');};
 $('rst').onclick=()=>{if(confirm('¿Borrar todas las señales registradas?')){trades=[];save();stats();}};
 window.onresize=()=>draw();
-buildTfs();stats();load();
+const NQ={BTC:'(bitcoin OR btc OR criptomonedas)',ETH:'(ethereum OR ether)',SOL:'(solana)',XAU:'("precio del oro" OR "onza de oro" OR "metales preciosos")',PAXG:'("precio del oro" OR "onza de oro" OR "metales preciosos")',XAG:'("precio de la plata" OR "onza de plata" OR "metales preciosos")',CL:'(petróleo OR petroleo OR "barril de crudo" OR OPEP)',BZ:'(petróleo OR petroleo OR "barril de crudo" OR OPEP)',NATGAS:'("gas natural" OR GNL)',EUR:'("euro frente al dólar" OR "Banco Central Europeo" OR "euro-dólar")',GBP:'("libra esterlina" OR "Banco de Inglaterra")',AUD:'("dólar australiano" OR "Banco de la Reserva de Australia")'};
+const NNAME={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XAU:'el oro',PAXG:'el oro',XAG:'la plata',CL:'el petróleo',BZ:'el petróleo',NATGAS:'el gas natural',EUR:'el euro',GBP:'la libra',AUD:'el dólar australiano'};
+const W3=['reserva federal','fed ','tasas de interés','tasa de interés','inflación','recesión','guerra','sanciones','opep','arancel','hackeo','hackeado','quiebra','prohib','etf','sec ','demanda','colapso','desplome','récord','máximo histórico','emergencia','embargo','ataque','impago','crisis','banco central'];
+const W2=['sube','baja','cae','cayó','dispara','se desploma','rebota','máximos','mínimos','bce','china','trump','powell','empleo','pib','regulación','ballena','liquidaciones','suba','caída','aumenta','recorte'];
+const IMP=4,akey=()=>$('sym').value.replace(/USD[CT]$/,'');
+let nGen=0,nTimer=null,nSeen={};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=t=>{const h=(Date.now()-t)/36e5;return h<1?'hace '+Math.max(1,Math.round(h*60))+' min':h<24?'hace '+Math.round(h)+' h':'hace '+Math.round(h/24)+' d';};
+function score(t){const x=' '+t.toLowerCase()+' ';let n=0;W3.forEach(w=>{if(x.includes(w))n+=3;});W2.forEach(w=>{if(x.includes(w))n+=1;});return n;}
+function newsSoon(r){clearTimeout(nTimer);nTimer=setTimeout(()=>loadNews(r),700);}
+function paintNews(a){
+  if(!a.length){$('nkey').innerHTML='';$('nl').innerHTML='<span style="color:var(--mu)">No hay noticias recientes en español para este activo.</span>';return;}
+  const t=a[0],imp=t.s>=IMP;
+  $('nkey').innerHTML=`<div class="nk${imp?' bad':''}">${imp?'⚠ Noticia de suma importancia: podría mover el mercado':'Noticia destacada'} · ${ago(t.t)}<br><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.title)}</a></div>`;
+  $('nl').innerHTML=a.slice(1).map(i=>`<a class="ni" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer"><span class="nt">${esc(i.title)}</span><span class="nm">${esc(i.dom)} · ${ago(i.t)}${i.s>=IMP?' · <span class="bd">importante</span>':i.s>=2?' · <span class="bm">relevante</span>':''}</span></a>`).join('');
+}
+async function loadNews(reset){
+  const my=++nGen,k=akey(),q=NQ[k];
+  $('nact').textContent=NNAME[k]||k;
+  if(!q){$('nl').textContent='Sin noticias configuradas para este activo.';$('nkey').innerHTML='';return;}
+  if(reset){$('nl').innerHTML='<span style="color:var(--mu)">Cargando noticias…</span>';$('nkey').innerHTML='';}
+  try{
+    const r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(q+' sourcelang:spanish')+'&mode=artlist&format=json&maxrecords=25&sort=datedesc&timespan=3d');
+    if(my!==nGen)return;
+    if(r.status===429){$('nupd').textContent='· el servicio pidió esperar, reintentando';setTimeout(()=>{if(my===nGen)loadNews(reset);},8000);return;}
+    if(!r.ok)throw 0;
+    const tx=(await r.text()).trim();let arts=[];
+    if(tx){try{arts=JSON.parse(tx).articles||[];}catch(e){throw 0;}}
+    if(my!==nGen)return;
+    const dup=new Set(),items=[];
+    arts.forEach(a=>{
+      const t=(a.title||'').trim(),id=t.toLowerCase().replace(/[^a-z0-9áéíóúñ]/g,'').slice(0,70);
+      if(t.length<20||dup.has(id)||!/^https?:\/\//.test(a.url||''))return;dup.add(id);
+      const d=a.seendate||'',tm=Date.parse(d.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/,'$1-$2-$3T$4:$5:$6Z'))||Date.now();
+      items.push({title:t,url:a.url,dom:a.domain||'',t:tm,s:score(t)});
+    });
+    items.sort((a,b)=>b.s-a.s||b.t-a.t);
+    const top=items.slice(0,7),prev=nSeen[k];
+    if(prev&&!reset){
+      const nw=top.filter(i=>!prev.has(i.url));
+      if(nw.length){
+        const imp=nw.filter(i=>i.s>=IMP)[0];
+        const msg=`Noticias de ${NNAME[k]} actualizadas. ${nw.length} ${nw.length===1?'noticia nueva':'noticias nuevas'}.`+(imp?` Atención, noticia de suma importancia: ${imp.title}`:'');
+        const go=()=>{beep('PRE');say(msg);},wait=12000-(Date.now()-alertT);
+        if(wait>0&&alertT)setTimeout(go,wait);else go();
+      }
+    }
+    nSeen[k]=new Set(items.map(i=>i.url));
+    paintNews(top);
+    $('nupd').textContent='· actualizado '+hm(Date.now());
+  }catch(e){if(my===nGen)$('nupd').textContent='· no se pudieron cargar; reintento en 3 min';}
+}
+buildTfs();stats();load();newsSoon(true);setInterval(()=>loadNews(false),180000);
 </script>
 </body>
 </html>
